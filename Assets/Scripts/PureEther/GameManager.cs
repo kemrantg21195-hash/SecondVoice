@@ -6,16 +6,15 @@ namespace PureEther
 {
 	public class GameManager : MonoBehaviour
 	{
-		[Header("Player References")]
-		[SerializeField] private CharacterController m_playerController;
-		[SerializeField] private Transform m_cameraTransform;
+		[Header("View References")]
+		[SerializeField] private PlayerView m_playerView;
 
-		[Header("Camera Settings")]
-		[SerializeField] private float m_mouseSensitivity = 2f;
+		[Header("Настройки камеры")]
+		[SerializeField] private float m_mouseSensitivity = 0.2f;
 		[SerializeField] private float m_minVerticalAngle = -85f;
 		[SerializeField] private float m_maxVerticalAngle = 85f;
 
-		[Header("Movement Settings")]
+		[Header("Найстройки передвижения")]
 		[SerializeField] private float m_walkSpeed = 5f;
 		[SerializeField] private float m_sprintSpeed = 8.5f;
 		[SerializeField] private float m_jumpHeight = 1.4f;
@@ -27,23 +26,19 @@ namespace PureEther
 		{
 			m_stateMachine = new StateMachine();
 
-			var firstPersonCamera = new FirstPersonCamera(
-				m_playerController.transform,
-				m_cameraTransform,
+			var playerModel = new PlayerModel(
+				m_walkSpeed,
+				m_sprintSpeed,
+				m_jumpHeight,
+				m_gravity,
 				m_mouseSensitivity,
 				m_minVerticalAngle,
 				m_maxVerticalAngle);
 
-			var playerMover = new PlayerMover(
-				m_playerController,
-				m_walkSpeed,
-				m_sprintSpeed,
-				m_jumpHeight,
-				m_gravity);
+			m_playerView.Initialize(playerModel);
 
-			var gamePlayState = new GamePlayState(
-				firstPersonCamera,
-				playerMover);
+			var playerController = new PlayerController(playerModel);
+			var gamePlayState = new GamePlayState(playerController);
 
 			m_stateMachine.AddState(gamePlayState);
 		}

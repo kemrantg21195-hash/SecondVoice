@@ -6,33 +6,30 @@ namespace PureEther.States
 {
 	public class GamePlayState : IGameState, IUpdatable
 	{
-		private FirstPersonCamera m_firstPersonCamera;
-		private PlayerMover m_playerMover;
+		private PlayerController m_playerController;
 
-		public GamePlayState(
-			FirstPersonCamera firstPersonCamera,
-			PlayerMover playerMover)
+		public GamePlayState(PlayerController playerController)
 		{
-			m_firstPersonCamera = firstPersonCamera;
-			m_playerMover = playerMover;
+			m_playerController = playerController;
 		}
 
 		public void Enter()
 		{
 			Cursor.lockState = CursorLockMode.Locked;
 			Cursor.visible = false;
+			m_playerController.Enable();
 		}
 
 		public void Exit()
 		{
+			m_playerController.Disable();
 			Cursor.lockState = CursorLockMode.None;
 			Cursor.visible = true;
 		}
 
 		public void Update()
 		{
-			m_firstPersonCamera.Update();
-			m_playerMover.Update();
+			m_playerController.Update();
 		}
 	}
 }
