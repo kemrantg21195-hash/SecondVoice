@@ -13,13 +13,21 @@ namespace PureEther.Player
 		public float MinPitch { get; }
 		public float MaxPitch { get; }
 
+		public float WalkBobFrequency { get; }
+		public float WalkBobAmplitude { get; }
+		public float SprintBobFrequency { get; }
+		public float SprintBobAmplitude { get; }
+		public float BobReturnSpeed { get; }
+
 		public float Yaw { get; private set; }
 		public float Pitch { get; private set; }
 		public float VerticalVelocity { get; set; }
 		public bool IsGrounded { get; set; }
+		public Vector3 CameraBobOffset { get; private set; }
 
 		public event Action<Vector3> OnMoveRequested;
 		public event Action<float, float> OnRotationChanged;
+		public event Action<Vector3> OnCameraBobChanged;
 
 		public PlayerModel(
 			float walkSpeed = 5f,
@@ -28,7 +36,12 @@ namespace PureEther.Player
 			float gravity = -19.62f,
 			float sensitivity = 0.2f,
 			float minPitch = -85f,
-			float maxPitch = 85f)
+			float maxPitch = 85f,
+			float walkBobFrequency = 10f,
+			float walkBobAmplitude = 0.04f,
+			float sprintBobFrequency = 14f,
+			float sprintBobAmplitude = 0.08f,
+			float bobReturnSpeed = 8f)
 		{
 			WalkSpeed = walkSpeed;
 			SprintSpeed = sprintSpeed;
@@ -37,6 +50,12 @@ namespace PureEther.Player
 			Sensitivity = sensitivity;
 			MinPitch = minPitch;
 			MaxPitch = maxPitch;
+
+			WalkBobFrequency = walkBobFrequency;
+			WalkBobAmplitude = walkBobAmplitude;
+			SprintBobFrequency = sprintBobFrequency;
+			SprintBobAmplitude = sprintBobAmplitude;
+			BobReturnSpeed = bobReturnSpeed;
 		}
 
 		public void SetRotation(float yaw, float pitch)
@@ -49,6 +68,12 @@ namespace PureEther.Player
 		public void RequestMove(Vector3 motion)
 		{
 			OnMoveRequested?.Invoke(motion);
+		}
+
+		public void SetCameraBobOffset(Vector3 offset)
+		{
+			CameraBobOffset = offset;
+			OnCameraBobChanged?.Invoke(CameraBobOffset);
 		}
 	}
 }
