@@ -6,19 +6,26 @@ namespace PureEther
 {
 	public class GameManager : MonoBehaviour
 	{
-		[Header("View References")]
+		[Header("Игрок")]
 		[SerializeField] private PlayerView m_playerView;
 
-		[Header("Настройки камеры")]
-		[SerializeField] private float m_mouseSensitivity = 0.2f;
+		[Header("Камера")]
+		[SerializeField] private float m_mouseSensitivity = 0.1f;
 		[SerializeField] private float m_minVerticalAngle = -85f;
 		[SerializeField] private float m_maxVerticalAngle = 85f;
 
-		[Header("Найстройки передвижения")]
+		[Header("Движение")]
 		[SerializeField] private float m_walkSpeed = 5f;
 		[SerializeField] private float m_sprintSpeed = 8.5f;
 		[SerializeField] private float m_jumpHeight = 1.4f;
 		[SerializeField] private float m_gravity = -19.62f;
+
+		[Header("Покачивание камеры")]
+		[SerializeField] private float m_walkBobFrequency = 10f;
+		[SerializeField] private float m_walkBobAmplitude = 0.04f;
+		[SerializeField] private float m_sprintBobFrequency = 14f;
+		[SerializeField] private float m_sprintBobAmplitude = 0.08f;
+		[SerializeField] private float m_bobReturnSpeed = 8f;
 
 		private StateMachine m_stateMachine;
 
@@ -33,7 +40,12 @@ namespace PureEther
 				m_gravity,
 				m_mouseSensitivity,
 				m_minVerticalAngle,
-				m_maxVerticalAngle);
+				m_maxVerticalAngle,
+				m_walkBobFrequency,
+				m_walkBobAmplitude,
+				m_sprintBobFrequency,
+				m_sprintBobAmplitude,
+				m_bobReturnSpeed);
 
 			m_playerView.Initialize(playerModel);
 

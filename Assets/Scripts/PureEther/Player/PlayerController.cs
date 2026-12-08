@@ -8,6 +8,7 @@ namespace PureEther.Player
 	{
 		private PlayerModel m_model;
 		private PlayerInputActions m_inputActions;
+		private float m_bobTimer;
 
 		public PlayerController(PlayerModel model)
 		{
@@ -64,6 +65,38 @@ namespace PureEther.Player
 
 			Vector3 finalVelocity = moveDirection * speed + Vector3.up * m_model.VerticalVelocity;
 			m_model.RequestMove(finalVelocity * Time.deltaTime);
+
+			bool isMoving = moveInput.sqrMagnitude > 0.01f;
+			HandleHeadBob(isMoving, isSprinting);
+		}
+
+		private void HandleHeadBob(bool isMoving, bool isSprinting)
+		{
+			Vector3 targetOffset;
+
+			if (m_model.IsGrounded && isMoving)
+			{
+				float frequency = isSprinting ? m_model.SprintBobFrequency : m_model.WalkBobFrequency;
+				float amplitude = isSprinting ? m_model.SprintBobAmplitude : m_model.WalkBobAmplitude;
+
+				m_bobTimer += Time.deltaTime * frequency;
+
+				float offsetY = Mathf.Sin(m_bobTimer) * amplitude;
+				float offsetX = Mathf.Cos(m_bobTimer * 0.5f) * amplitude * 0.5f;
+				targetOffset = new Vector3(offsetX, offsetY, 0f);
+			}
+			else
+			{
+				m_bobTimer = 0f;
+				targetOffset = Vector3.zero;
+			}
+
+			Vector3 smoothedOffset = Vector3.Lerp(
+				m_model.CameraBobOffset,
+				targetOffset,
+				Time.deltaTime * m_model.BobReturnSpeed);
+
+			m_model.SetCameraBobOffset(smoothedOffset);
 		}
 
 		private void OnJumpPerformed(InputAction.CallbackContext context)
