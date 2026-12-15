@@ -2598,9 +2598,17 @@ PrefabInstance:
       propertyPath: m_AllowMSAA
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6680415156094513105, guid: b7da594947216304a89d2d3789a7b941, type: 3}
+      propertyPath: near clip plane
+      value: 0.01
+      objectReference: {fileID: 0}
     - target: {fileID: 7292703671600085288, guid: b7da594947216304a89d2d3789a7b941, type: 3}
       propertyPath: m_Radius
       value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 9104836242244584997, guid: b7da594947216304a89d2d3789a7b941, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.475
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
