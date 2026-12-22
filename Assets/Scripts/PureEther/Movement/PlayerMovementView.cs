@@ -1,52 +1,33 @@
 using UnityEngine;
 
-namespace PureEther.Player
+namespace Movement
 {
-	[RequireComponent(typeof(CharacterController))]
-	public class PlayerView : MonoBehaviour
-	{
-		[SerializeField] private CharacterController m_characterController;
-		[SerializeField] private Transform m_cameraTransform;
+    [RequireComponent(typeof(CharacterController))]
+    public class PlayerMovementView : MonoBehaviour
+    {
+        [SerializeField] private CharacterController m_characterController;
 
-		private PlayerMovementModel m_movementModel;
-		private Vector3 m_initialCameraLocalPosition;
+        public bool IsGrounded => m_characterController.isGrounded;
+        public Vector3 Forward => transform.forward;
+        public Vector3 Right => transform.right;
+        public float Yaw => transform.eulerAngles.y;
 
-		public void Initialize(PlayerMovementModel movementModel)
-		{
-			m_movementModel = movementModel;
-			m_movementModel.IsGrounded = m_characterController.isGrounded;
-			m_initialCameraLocalPosition = m_cameraTransform.localPosition;
+        private void Awake()
+        {
+            if (m_characterController == null)
+            {
+                m_characterController = GetComponent<CharacterController>();
+            }
+        }
 
-			m_movementModel.OnMoveRequested += HandleMoveRequested;
-			m_movementModel.OnRotationChanged += HandleRotationChanged;
-			m_movementModel.OnCameraBobChanged += HandleCameraBobChanged;
-		}
+        public void Move(Vector3 movement)
+        {
+            m_characterController.Move(movement);
+        }
 
-		private void OnDestroy()
-		{
-			if (m_movementModel != null)
-			{
-				m_movementModel.OnMoveRequested -= HandleMoveRequested;
-				m_movementModel.OnRotationChanged -= HandleRotationChanged;
-				m_movementModel.OnCameraBobChanged -= HandleCameraBobChanged;
-			}
-		}
-
-		private void HandleMoveRequested(Vector3 motion)
-		{
-			m_characterController.Move(motion);
-			m_movementModel.IsGrounded = m_characterController.isGrounded;
-		}
-
-		private void HandleRotationChanged(float yaw, float pitch)
-		{
-			transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
-			m_cameraTransform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
-		}
-
-		private void HandleCameraBobChanged(Vector3 bobOffset)
-		{
-			m_cameraTransform.localPosition = m_initialCameraLocalPosition + bobOffset;
-		}
-	}
+        public void SetYaw(float yaw)
+        {
+            transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+        }
+    }
 }

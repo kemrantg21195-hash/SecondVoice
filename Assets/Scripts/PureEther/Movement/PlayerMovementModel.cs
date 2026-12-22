@@ -1,79 +1,53 @@
-using System;
+using SO;
 using UnityEngine;
 
-namespace PureEther.Player
+namespace Movement
 {
-	public class PlayerMovementModel
-	{
-		public float WalkSpeed { get; }
-		public float SprintSpeed { get; }
-		public float JumpHeight { get; }
-		public float Gravity { get; }
-		public float Sensitivity { get; set; }
-		public float MinPitch { get; }
-		public float MaxPitch { get; }
+    public class PlayerMovementModel
+    {
+        public bool IsMoving => m_isMoving;
+        public bool IsSprinting => m_isSprinting;
 
-		public float WalkBobFrequency { get; }
-		public float WalkBobAmplitude { get; }
-		public float SprintBobFrequency { get; }
-		public float SprintBobAmplitude { get; }
-		public float BobReturnSpeed { get; }
+        private readonly PlayerConfig m_playerConfig;
 
-		public float Yaw { get; private set; }
-		public float Pitch { get; private set; }
-		public float VerticalVelocity { get; set; }
-		public bool IsGrounded { get; set; }
-		public Vector3 CameraBobOffset { get; private set; }
+        private float m_verticalVelocity;
+        private bool m_isMoving;
+        private bool m_isSprinting;
 
-		public event Action<Vector3> OnMoveRequested;
-		public event Action<float, float> OnRotationChanged;
-		public event Action<Vector3> OnCameraBobChanged;
+        public PlayerMovementModel(PlayerConfig playerConfig)
+        {
+            m_playerConfig = playerConfig;
+        }
 
-		public PlayerMovementModel(
-			float walkSpeed = 5f,
-			float sprintSpeed = 8.5f,
-			float jumpHeight = 1.4f,
-			float gravity = -19.62f,
-			float sensitivity = 0.2f,
-			float minPitch = -85f,
-			float maxPitch = 85f,
-			float walkBobFrequency = 10f,
-			float walkBobAmplitude = 0.04f,
-			float sprintBobFrequency = 14f,
-			float sprintBobAmplitude = 0.08f,
-			float bobReturnSpeed = 8f)
-		{
-			WalkSpeed = walkSpeed;
-			SprintSpeed = sprintSpeed;
-			JumpHeight = jumpHeight;
-			Gravity = gravity;
-			Sensitivity = sensitivity;
-			MinPitch = minPitch;
-			MaxPitch = maxPitch;
+        public Vector3 GetMovement(
+            Vector2 input,
+            Vector3 forward,
+            Vector3 right,
+            bool isGrounded,
+            bool isSprintPressed,
+            bool isJumpPressed,
+            float deltaTime)
+        {
+            m_isMoving = input.sqrMagnitude > 0.01f;
+            m_isSprinting = m_isMoving && isSprintPressed;
 
-			WalkBobFrequency = walkBobFrequency;
-			WalkBobAmplitude = walkBobAmplitude;
-			SprintBobFrequency = sprintBobFrequency;
-			SprintBobAmplitude = sprintBobAmplitude;
-			BobReturnSpeed = bobReturnSpeed;
-		}
+            if (isGrounded && m_verticalVelocity < 0f)
+            {
+                m_verticalVelocity = -2f;
+            }
 
-		public void SetRotation(float yaw, float pitch)
-		{
-			Yaw = yaw;
-			Pitch = Mathf.Clamp(pitch, MinPitch, MaxPitch);
-			OnRotationChanged?.Invoke(Yaw, Pitch);
-		}
+            if (isGrounded && isJumpPressed)
+            {
+                m_verticalVelocity = Mathf.Sqrt(m_playerConfig.JumpHeight * -2f * m_playerConfig.Gravity);
+            }
 
-		public void RequestMove(Vector3 motion)
-		{
-			OnMoveRequested?.Invoke(motion);
-		}
+            m_verticalVelocity += m_playerConfig.Gravity * deltaTime;
 
-		public void SetCameraBobOffset(Vector3 offset)
-		{
-			CameraBobOffset = offset;
-			OnCameraBobChanged?.Invoke(CameraBobOffset);
-		}
-	}
+            float speed = m_isSprinting ? m_playerConfig.SprintSpeed : m_playerConfig.WalkSpeed;
+            Vector3 direction = (forward * input.y + right * input.x).normalized;
+            Vector3 velocity = direction * speed + Vector3.up * m_verticalVelocity;
+
+            return velocity * deltaTime;
+        }
+    }
 }
