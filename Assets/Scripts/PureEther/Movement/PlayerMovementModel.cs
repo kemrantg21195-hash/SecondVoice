@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace PureEther.Player
 {
-	public class PlayerModel
+	public class PlayerMovementModel
 	{
 		public float WalkSpeed { get; }
 		public float SprintSpeed { get; }
@@ -29,7 +29,7 @@ namespace PureEther.Player
 		public event Action<float, float> OnRotationChanged;
 		public event Action<Vector3> OnCameraBobChanged;
 
-		public PlayerModel(
+		public PlayerMovementModel(
 			float walkSpeed = 5f,
 			float sprintSpeed = 8.5f,
 			float jumpHeight = 1.4f,

@@ -4,15 +4,15 @@ using UnityEngine.InputSystem;
 
 namespace PureEther.Player
 {
-	public class PlayerController : IUpdatable
+	public class PlayerMovementController : IUpdatable
 	{
-		private PlayerModel m_model;
+		private PlayerMovementModel m_movementModel;
 		private PlayerInputActions m_inputActions;
 		private float m_bobTimer;
 
-		public PlayerController(PlayerModel model)
+		public PlayerMovementController(PlayerMovementModel movementModel)
 		{
-			m_model = model;
+			m_movementModel = movementModel;
 			m_inputActions = new PlayerInputActions();
 		}
 
@@ -38,33 +38,33 @@ namespace PureEther.Player
 		{
 			Vector2 lookDelta = m_inputActions.Player.Look.ReadValue<Vector2>();
 
-			float nextYaw = m_model.Yaw + lookDelta.x * m_model.Sensitivity;
-			float nextPitch = m_model.Pitch - lookDelta.y * m_model.Sensitivity;
+			float nextYaw = m_movementModel.Yaw + lookDelta.x * m_movementModel.Sensitivity;
+			float nextPitch = m_movementModel.Pitch - lookDelta.y * m_movementModel.Sensitivity;
 
-			m_model.SetRotation(nextYaw, nextPitch);
+			m_movementModel.SetRotation(nextYaw, nextPitch);
 		}
 
 		private void HandleMovement()
 		{
-			if (m_model.IsGrounded && m_model.VerticalVelocity < 0f)
+			if (m_movementModel.IsGrounded && m_movementModel.VerticalVelocity < 0f)
 			{
-				m_model.VerticalVelocity = -2f;
+				m_movementModel.VerticalVelocity = -2f;
 			}
 
 			Vector2 moveInput = m_inputActions.Player.Move.ReadValue<Vector2>();
-			Quaternion yawRotation = Quaternion.Euler(0f, m_model.Yaw, 0f);
+			Quaternion yawRotation = Quaternion.Euler(0f, m_movementModel.Yaw, 0f);
 
 			Vector3 forward = yawRotation * Vector3.forward;
 			Vector3 right = yawRotation * Vector3.right;
 			Vector3 moveDirection = (right * moveInput.x + forward * moveInput.y).normalized;
 
 			bool isSprinting = m_inputActions.Player.Sprint.IsPressed();
-			float speed = isSprinting ? m_model.SprintSpeed : m_model.WalkSpeed;
+			float speed = isSprinting ? m_movementModel.SprintSpeed : m_movementModel.WalkSpeed;
 
-			m_model.VerticalVelocity += m_model.Gravity * Time.deltaTime;
+			m_movementModel.VerticalVelocity += m_movementModel.Gravity * Time.deltaTime;
 
-			Vector3 finalVelocity = moveDirection * speed + Vector3.up * m_model.VerticalVelocity;
-			m_model.RequestMove(finalVelocity * Time.deltaTime);
+			Vector3 finalVelocity = moveDirection * speed + Vector3.up * m_movementModel.VerticalVelocity;
+			m_movementModel.RequestMove(finalVelocity * Time.deltaTime);
 
 			bool isMoving = moveInput.sqrMagnitude > 0.01f;
 			HandleHeadBob(isMoving, isSprinting);
@@ -74,10 +74,10 @@ namespace PureEther.Player
 		{
 			Vector3 targetOffset;
 
-			if (m_model.IsGrounded && isMoving)
+			if (m_movementModel.IsGrounded && isMoving)
 			{
-				float frequency = isSprinting ? m_model.SprintBobFrequency : m_model.WalkBobFrequency;
-				float amplitude = isSprinting ? m_model.SprintBobAmplitude : m_model.WalkBobAmplitude;
+				float frequency = isSprinting ? m_movementModel.SprintBobFrequency : m_movementModel.WalkBobFrequency;
+				float amplitude = isSprinting ? m_movementModel.SprintBobAmplitude : m_movementModel.WalkBobAmplitude;
 
 				m_bobTimer += Time.deltaTime * frequency;
 
@@ -92,18 +92,18 @@ namespace PureEther.Player
 			}
 
 			Vector3 smoothedOffset = Vector3.Lerp(
-				m_model.CameraBobOffset,
+				m_movementModel.CameraBobOffset,
 				targetOffset,
-				Time.deltaTime * m_model.BobReturnSpeed);
+				Time.deltaTime * m_movementModel.BobReturnSpeed);
 
-			m_model.SetCameraBobOffset(smoothedOffset);
+			m_movementModel.SetCameraBobOffset(smoothedOffset);
 		}
 
 		private void OnJumpPerformed(InputAction.CallbackContext context)
 		{
-			if (m_model.IsGrounded)
+			if (m_movementModel.IsGrounded)
 			{
-				m_model.VerticalVelocity = Mathf.Sqrt(m_model.JumpHeight * -2f * m_model.Gravity);
+				m_movementModel.VerticalVelocity = Mathf.Sqrt(m_movementModel.JumpHeight * -2f * m_movementModel.Gravity);
 			}
 		}
 	}

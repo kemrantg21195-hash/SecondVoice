@@ -8,34 +8,34 @@ namespace PureEther.Player
 		[SerializeField] private CharacterController m_characterController;
 		[SerializeField] private Transform m_cameraTransform;
 
-		private PlayerModel m_model;
+		private PlayerMovementModel m_movementModel;
 		private Vector3 m_initialCameraLocalPosition;
 
-		public void Initialize(PlayerModel model)
+		public void Initialize(PlayerMovementModel movementModel)
 		{
-			m_model = model;
-			m_model.IsGrounded = m_characterController.isGrounded;
+			m_movementModel = movementModel;
+			m_movementModel.IsGrounded = m_characterController.isGrounded;
 			m_initialCameraLocalPosition = m_cameraTransform.localPosition;
 
-			m_model.OnMoveRequested += HandleMoveRequested;
-			m_model.OnRotationChanged += HandleRotationChanged;
-			m_model.OnCameraBobChanged += HandleCameraBobChanged;
+			m_movementModel.OnMoveRequested += HandleMoveRequested;
+			m_movementModel.OnRotationChanged += HandleRotationChanged;
+			m_movementModel.OnCameraBobChanged += HandleCameraBobChanged;
 		}
 
 		private void OnDestroy()
 		{
-			if (m_model != null)
+			if (m_movementModel != null)
 			{
-				m_model.OnMoveRequested -= HandleMoveRequested;
-				m_model.OnRotationChanged -= HandleRotationChanged;
-				m_model.OnCameraBobChanged -= HandleCameraBobChanged;
+				m_movementModel.OnMoveRequested -= HandleMoveRequested;
+				m_movementModel.OnRotationChanged -= HandleRotationChanged;
+				m_movementModel.OnCameraBobChanged -= HandleCameraBobChanged;
 			}
 		}
 
 		private void HandleMoveRequested(Vector3 motion)
 		{
 			m_characterController.Move(motion);
-			m_model.IsGrounded = m_characterController.isGrounded;
+			m_movementModel.IsGrounded = m_characterController.isGrounded;
 		}
 
 		private void HandleRotationChanged(float yaw, float pitch)
