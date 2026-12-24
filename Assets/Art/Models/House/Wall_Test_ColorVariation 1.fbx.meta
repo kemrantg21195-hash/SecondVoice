@@ -1,14 +1,9 @@
 fileFormatVersion: 2
-guid: 00d97ec660df5c341b8e12f941621d8f
+guid: 549477eb6800cab44a78095085298d01
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects:
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Trim_wood
-    second: {fileID: 2100000, guid: 9ccaafc0859a4024bbee49c8e582db06, type: 2}
+  externalObjects: {}
   materials:
     materialImportMode: 2
     materialName: 0
